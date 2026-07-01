@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>For My Beautiful Love</title>
+  <style>
+    :root {
+      --shell: #d8e2c6;
+      --shell-dark: #879376;
+      --screen: #9bbc0f;
+      --screen-soft: #8bac0f;
+      --screen-mid: #306230;
+      --screen-dark: #0f380f;
+      --cream: #fff7dd;
+      --pink: #e85f93;
+      --shadow: rgba(11, 26, 10, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 20% 14%, rgba(255, 248, 198, 0.5), transparent 26%),
+        linear-gradient(135deg, #f6b8cf 0%, #a9dccf 48%, #f5dd92 100%);
+      color: var(--screen-dark);
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .wrap {
+      width: min(100%, 820px);
+      display: grid;
+      place-items: center;
+    }
+
+    .game-boy {
+      position: relative;
+      width: min(100%, 560px);
+      min-height: 760px;
+      padding: 22px 22px 30px;
+      border: 4px solid #56624e;
+      border-radius: 24px 24px 56px 24px;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.46), transparent 30%),
+        var(--shell);
+      box-shadow:
+        0 24px 50px var(--shadow),
+        inset -8px -8px 0 rgba(89, 103, 78, 0.18),
+        inset 8px 8px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .brand {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 13px;
+      color: #56624e;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .led {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .led::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #e34474;
+      box-shadow: 0 0 12px #e34474;
+    }
+
+    .screen-frame {
+      border: 5px solid #4d584a;
+      border-radius: 12px 12px 30px 12px;
+      padding: 14px;
+      background: #6c7769;
+      box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.12);
+    }
+
+    .screen {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      min-height: 390px;
+      overflow: hidden;
+      border: 4px solid #203820;
+      border-radius: 5px;
+      background:
+        linear-gradient(rgba(15, 56, 15, 0.08) 50%, transparent 50%) 0 0 / 100% 6px,
+        var(--screen);
+      box-shadow: inset 0 0 24px rgba(15, 56, 15, 0.28);
+      image-rendering: pixelated;
+      touch-action: manipulation;
+      user-select: none;
+      isolation: isolate;
+    }
+
+    .screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 40%, transparent 55%, rgba(15, 56, 15, 0.16));
+    }
+
+    .start-screen,
+    .game-over,
+    .letter-screen,
+    .fade-screen {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      text-align: center;
+      background:
+        linear-gradient(rgba(15, 56, 15, 0.06) 50%, transparent 50%) 0 0 / 100% 6px,
+        var(--screen);
+    }
+
+    .start-screen,
+    .game-over {
+      z-index: 18;
+    }
+
+    .start-box,
+    .game-over-box {
+      display: grid;
+      gap: 18px;
+      justify-items: center;
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(30px, 8vw, 54px);
+      line-height: 0.92;
+      color: var(--screen-dark);
+      text-shadow: 3px 3px 0 var(--screen-soft);
+    }
+
+    .intro,
+    .game-over-text {
+      max-width: 410px;
+      margin: 0;
+      color: var(--screen-dark);
+      font-size: clamp(15px, 3.2vw, 20px);
+      line-height: 1.35;
+      font-weight: 700;
+    }
+
+    .press {
+      border: 3px solid var(--screen-dark);
+      padding: 10px 14px;
+      background: var(--screen-soft);
+      color: var(--screen-dark);
+      font-size: clamp(13px, 2.8vw, 16px);
+      font-weight: 700;
+      animation: blink 1s steps(2, end) infinite;
+    }
+
+    .game-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .game-layer.active {
+      opacity: 1;
+    }
+
+    .hud {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 7;
+      display: flex;
+      justify-content: space-between;
+      color: var(--screen-dark);
+      font-size: clamp(12px, 2.4vw, 15px);
+      font-weight: 700;
+    }
+
+    .clouds {
+      position: absolute;
+      inset: 48px 0 auto;
+      height: 70px;
+      opacity: 0.35;
+      background:
+        radial-gradient(circle at 8% 35%, var(--screen-mid) 0 10px, transparent 11px),
+        radial-gradient(circle at 15% 35%, var(--screen-mid) 0 8px, transparent 9px),
+        radial-gradient(circle at 62% 50%, var(--screen-mid) 0 9px, transparent 10px),
+        radial-gradient(circle at 69% 50%, var(--screen-mid) 0 12px, transparent 13px);
+      animation: cloudMove 9s linear infinite;
+    }
+
+    .skyline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 94px;
+      height: 52px;
+      background:
+        linear-gradient(to top, var(--screen-mid) 0 8px, transparent 8px),
+        repeating-linear-gradient(90deg, transparent 0 28px, rgba(48, 98, 48, 0.35) 28px 42px);
+      opacity: 0.45;
+    }
+
+    .ground {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 78px;
+      height: 16px;
+      background:
+        repeating-linear-gradient(90deg, var(--screen-dark) 0 16px, var(--screen-mid) 16px 25px);
+      background-position-x: 0;
+    }
+
+    .ground.moving {
+      animation: groundMove 0.45s linear infinite;
+    }
+
+    .emoji-sprite {
+      position: absolute;
+      z-index: 8;
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      font-size: 46px;
+      line-height: 1;
+      filter: grayscale(1) contrast(1.45) sepia(0.4) hue-rotate(55deg) saturate(1.35);
+      text-shadow: 3px 3px 0 var(--screen-mid);
+      transform-origin: center bottom;
+      will-change: transform, left, bottom;
+    }
+
+    .bride-sprite {
+      left: 58px;
+      bottom: 94px;
+    }
+
+    .bride-sprite.running {
+      animation: brideRun 0.34s steps(2, end) infinite;
+    }
+
+    .bride-sprite.smile::after,
+    .groom-sprite.smile::after {
+      content: "♡";
+      position: absolute;
+      top: -13px;
+      right: -8px;
+      color: var(--screen-dark);
+      font-size: 18px;
+      text-shadow: 2px 2px 0 var(--screen-soft);
+      animation: twinkle 0.7s steps(2, end) infinite;
+    }
+
+    .groom-sprite {
+      right: -90px;
+      bottom: 94px;
+      opacity: 0;
+      transition: right 1.25s linear, opacity 0.25s ease;
+    }
+
+    .groom-sprite.waiting {
+      right: 72px;
+      opacity: 1;
+    }
+
+    .groom-gifts {
+      position: absolute;
+      left: -34px;
+      top: -4px;
+      display: grid;
+      gap: 2px;
+      font-size: 25px;
+      line-height: 1;
+      filter: grayscale(1) contrast(1.5);
+      text-shadow: 2px 2px 0 var(--screen-soft);
+    }
+
+    .ring-token,
+    .letter-token {
+      position: absolute;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      font-size: 30px;
+      opacity: 0;
+      filter: grayscale(1) contrast(1.5);
+      text-shadow: 2px 2px 0 var(--screen-soft);
+    }
+
+    .ring-token.give {
+      opacity: 1;
+      animation: giveRing 1.3s steps(7, end) forwards;
+    }
+
+    .letter-token.open {
+      opacity: 1;
+      animation: openEnvelope 1.15s steps(6, end) forwards;
+    }
+
+    .obstacle {
+      position: absolute;
+      z-index: 6;
+      bottom: 94px;
+      width: 82px;
+      height: 70px;
+      display: grid;
+      place-items: center;
+      padding: 5px 6px;
+      color: var(--screen-dark);
+      font-size: clamp(11px, 2.3vw, 14px);
+      font-weight: 700;
+      line-height: 1.05;
+      text-align: center;
+      will-change: transform;
+    }
+
+    .obstacle::before {
+      content: "▟▙";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 0;
+      height: 48px;
+      border: 4px solid var(--screen-dark);
+      background: var(--screen-soft);
+      box-shadow:
+        inset 8px 0 0 rgba(48, 98, 48, 0.35),
+        0 -10px 0 -2px var(--screen-mid);
+    }
+
+    .obstacle::after {
+      content: "● ●";
+      position: absolute;
+      top: 18px;
+      left: 0;
+      right: 0;
+      color: var(--screen-dark);
+      font-size: 14px;
+    }
+
+    .obstacle span {
+      position: relative;
+      z-index: 2;
+      margin-top: 22px;
+      background: var(--screen);
+      padding: 1px 3px;
+    }
+
+    .message-burst {
+      position: absolute;
+      left: 50%;
+      top: 22%;
+      z-index: 14;
+      width: min(86%, 390px);
+      transform: translate(-50%, -50%) scale(0.85);
+      opacity: 0;
+      color: var(--screen-dark);
+      font-size: clamp(18px, 5vw, 31px);
+      font-weight: 700;
+      text-align: center;
+      text-shadow: 3px 3px 0 var(--screen-soft);
+      pointer-events: none;
+    }
+
+    .message-burst.show {
+      animation: popIn 0.7s steps(5, end) forwards;
+    }
+
+    .explosion-layer,
+    .float-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .explosion-layer {
+      z-index: 13;
+    }
+
+    .float-layer {
+      z-index: 1;
+    }
+
+    .heart-pop,
+    .heart,
+    .note,
+    .spark {
+      position: absolute;
+      color: var(--screen-dark);
+      font-weight: 700;
+      text-shadow: 2px 2px 0 var(--screen-soft);
+    }
+
+    .heart-pop {
+      left: 50%;
+      top: 50%;
+      font-size: 22px;
+      animation: heartBoom 1.2s steps(8, end) forwards;
+    }
+
+    .heart {
+      top: -40px;
+      animation: fall linear infinite;
+    }
+
+    .note {
+      bottom: -30px;
+      animation: drift linear infinite;
+    }
+
+    .spark {
+      animation: twinkle 0.65s steps(2, end) infinite;
+    }
+
+    .fade-screen {
+      z-index: 15;
+      pointer-events: none;
+      opacity: 0;
+      background: var(--screen-dark);
+      transition: opacity 0.8s ease;
+    }
+
+    .fade-screen.show {
+      opacity: 1;
+    }
+
+    .letter-screen {
+      z-index: 20;
+      display: block;
+      padding: 18px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+
+    .letter-screen.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .letter-paper {
+      position: relative;
+      z-index: 3;
+      width: min(100%, 430px);
+      max-height: calc(100% - 20px);
+      margin: 10px auto 0;
+      padding: 22px 22px 24px;
+      overflow-y: auto;
+      border: 4px solid var(--screen-dark);
+      background:
+        linear-gradient(90deg, rgba(48, 98, 48, 0.14) 0 2px, transparent 2px),
+        var(--cream);
+      color: #173d19;
+      text-align: left;
+      box-shadow: 8px 8px 0 var(--screen-mid);
+      transform-origin: top center;
+      animation: unfold 1.1s steps(7, end) both;
+      scrollbar-width: thin;
+      scrollbar-color: var(--screen-mid) var(--cream);
+    }
+
+    .letter-paper h2 {
+      margin: 0 0 16px;
+      color: var(--screen-dark);
+      font-size: clamp(19px, 4.8vw, 28px);
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    .letter-paper p {
+      margin: 0 0 12px;
+      font-size: clamp(13px, 2.7vw, 16px);
+      line-height: 1.42;
+      font-weight: 700;
+    }
+
+    .signature {
+      text-align: right;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 22px;
+      align-items: center;
+      margin-top: 24px;
+      padding: 0 10px;
+    }
+
+    .dpad {
+      position: relative;
+      width: 112px;
+      height: 112px;
+    }
+
+    .dpad::before,
+    .dpad::after {
+      content: "";
+      position: absolute;
+      background: #4d584a;
+      border-radius: 6px;
+      box-shadow: inset -4px -4px 0 rgba(0, 0, 0, 0.16), inset 4px 4px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .dpad::before {
+      left: 38px;
+      top: 0;
+      width: 36px;
+      height: 112px;
+    }
+
+    .dpad::after {
+      left: 0;
+      top: 38px;
+      width: 112px;
+      height: 36px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .btn {
+      width: 58px;
+      height: 58px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--pink);
+      box-shadow:
+        inset -5px -5px 0 rgba(100, 22, 58, 0.3),
+        inset 5px 5px 0 rgba(255, 255, 255, 0.18),
+        0 5px 0 #974160;
+    }
+
+    .speaker {
+      position: absolute;
+      right: 38px;
+      bottom: 22px;
+      display: flex;
+      gap: 7px;
+      transform: rotate(-18deg);
+    }
+
+    .speaker span {
+      display: block;
+      width: 7px;
+      height: 48px;
+      border-radius: 999px;
+      background: var(--shell-dark);
+    }
+
+    .mobile-jump {
+      width: 100%;
+      margin-top: 18px;
+      border: 3px solid #4d584a;
+      border-radius: 8px;
+      background: var(--cream);
+      color: #4d584a;
+      padding: 13px 14px;
+      font: 700 15px/1 "Courier New", Courier, monospace;
+      box-shadow: 0 5px 0 var(--shell-dark);
+      cursor: pointer;
+    }
+
+    .mobile-jump:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--shell-dark);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0.25; }
+    }
+
+    @keyframes cloudMove {
+      from { transform: translateX(0); }
+      to { transform: translateX(-90px); }
+    }
+
+    @keyframes groundMove {
+      from { background-position-x: 0; }
+      to { background-position-x: -41px; }
+    }
+
+    @keyframes brideRun {
+      50% { transform: translateY(3px) rotate(-2deg); }
+    }
+
+    @keyframes popIn {
+      to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+    }
+
+    @keyframes giveRing {
+      0% { transform: translate(300px, 255px) scale(0.55); }
+      60% { transform: translate(222px, 256px) scale(1.05); }
+      100% { transform: translate(178px, 256px) scale(0.86); }
+    }
+
+    @keyframes openEnvelope {
+      0% { transform: translate(294px, 245px) scale(0.5) rotate(-8deg); }
+      55% { transform: translate(232px, 230px) scale(1.12) rotate(4deg); }
+      100% { transform: translate(205px, 172px) scale(1.65) rotate(0); }
+    }
+
+    @keyframes heartBoom {
+      from {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.5);
+      }
+      to {
+        opacity: 0;
+        transform:
+          translate(calc(-50% + var(--tx)), calc(-50% + var(--ty)))
+          rotate(var(--rot))
+          scale(1.45);
+      }
+    }
+
+    @keyframes unfold {
+      0% {
+        transform: scaleY(0.04);
+        opacity: 0;
+      }
+      35% { opacity: 1; }
+      100% {
+        transform: scaleY(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes fall {
+      from { transform: translateY(-40px) rotate(0deg); }
+      to { transform: translateY(560px) rotate(18deg); }
+    }
+
+    @keyframes drift {
+      from {
+        transform: translate(0, 20px);
+        opacity: 0;
+      }
+      15%,
+      85% { opacity: 1; }
+      to {
+        transform: translate(48px, -520px);
+        opacity: 0;
+      }
+    }
+
+    @keyframes twinkle {
+      50% { opacity: 0.2; }
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 10px;
+      }
+
+      .game-boy {
+        min-height: auto;
+        padding: 14px 14px 22px;
+        border-radius: 18px 18px 42px 18px;
+      }
+
+      .screen-frame {
+        padding: 10px;
+      }
+
+      .screen {
+        min-height: 0;
+      }
+
+      .emoji-sprite {
+        width: 48px;
+        height: 48px;
+        font-size: 39px;
+      }
+
+      .obstacle {
+        width: 72px;
+        height: 62px;
+        font-size: 10px;
+      }
+
+      .controls {
+        gap: 12px;
+        margin-top: 18px;
+      }
+
+      .dpad {
+        width: 82px;
+        height: 82px;
+      }
+
+      .dpad::before {
+        left: 28px;
+        width: 26px;
+        height: 82px;
+      }
+
+      .dpad::after {
+        top: 28px;
+        width: 82px;
+        height: 26px;
+      }
+
+      .btn {
+        width: 45px;
+        height: 45px;
+      }
+
+      .speaker {
+        display: none;
+      }
+
+      .letter-paper {
+        padding: 18px 16px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="game-boy" aria-label="A Game Boy style love letter game">
+      <div class="brand">
+        <span>GAME BOY LOVE</span>
+        <span class="led">POWER</span>
+      </div>
+
+      <div class="screen-frame">
+        <div class="screen" id="screen">
+          <section class="start-screen" id="startScreen">
+            <div class="start-box">
+              <h1 class="title">GAME BOY<br>STARTS</h1>
+              <p class="intro">Sometimes life throws difficult moments... But no bad time lasts forever.</p>
+              <div class="press">PRESS SPACE TO START</div>
+            </div>
+          </section>
+
+          <section class="game-over hidden" id="gameOverScreen">
+            <div class="game-over-box">
+              <h2 class="title">GAME OVER</h2>
+              <p class="game-over-text">Even bad days happen.<br>Press SPACE to try again ❤️</p>
+            </div>
+          </section>
+
+          <section class="game-layer" id="gameLayer" aria-live="polite">
+            <div class="hud">
+              <span>LOVE: 999</span>
+              <span id="statusText">OBSTACLES: 0/3</span>
+            </div>
+            <div class="clouds"></div>
+            <div class="skyline"></div>
+            <div class="ground" id="ground"></div>
+            <div class="emoji-sprite bride-sprite" id="brideSprite" aria-label="Pixel bride">👰</div>
+            <div class="emoji-sprite groom-sprite" id="groomSprite" aria-label="Pixel groom">
+              🤵
+              <span class="groom-gifts" aria-hidden="true"><span>💍</span><span>💌</span></span>
+            </div>
+            <div class="ring-token" id="ringToken" aria-hidden="true">💍</div>
+            <div class="letter-token" id="letterToken" aria-hidden="true">💌</div>
+            <div class="message-burst" id="messageBurst">You made it to love.</div>
+            <div class="explosion-layer" id="explosionLayer"></div>
+          </section>
+
+          <div class="fade-screen" id="fadeScreen"></div>
+
+          <section class="letter-screen" id="letterScreen" aria-label="Love letter">
+            <div class="float-layer" id="floatLayer"></div>
+            <article class="letter-paper">
+              <h2>To My Beautiful Love ❤️</h2>
+              <p>My love,</p>
+              <p>I know life feels heavy lately.</p>
+              <p>I know you've been carrying worries that nobody else can truly see.</p>
+              <p>Especially the loans... the stress... and all the thoughts racing through your mind.</p>
+              <p>But I need you to remember something.</p>
+              <p>These are only obstacles.</p>
+              <p>Just like in this little game... they can be jumped over.</p>
+              <p>They don't define who you are.</p>
+              <p>You are stronger than every bad day you've survived.</p>
+              <p>I believe in you even on the days you don't believe in yourself.</p>
+              <p>One day these loans will simply become another story we laugh about.</p>
+              <p>And when that day comes...</p>
+              <p>I'll still be right here.</p>
+              <p>Holding your hand.</p>
+              <p>Loving you.</p>
+              <p>Choosing you.</p>
+              <p>Every single day.</p>
+              <p>Thank you for existing.</p>
+              <p>Thank you for being my peace.</p>
+              <p>I love you more than words could ever explain.</p>
+              <p>❤️</p>
+              <p class="signature">Forever yours,<br>Mo</p>
+            </article>
+          </section>
+        </div>
+      </div>
+
+      <div class="controls" aria-hidden="true">
+        <div class="dpad"></div>
+        <div class="buttons">
+          <button class="btn" tabindex="-1"></button>
+          <button class="btn" tabindex="-1"></button>
+        </div>
+      </div>
+      <button class="mobile-jump" id="touchButton" type="button">SPACE / TAP SCREEN TO START</button>
+      <div class="speaker">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const screen = document.getElementById("screen");
+    const startScreen = document.getElementById("startScreen");
+    const gameOverScreen = document.getElementById("gameOverScreen");
+    const gameLayer = document.getElementById("gameLayer");
+    const brideSprite = document.getElementById("brideSprite");
+    const groomSprite = document.getElementById("groomSprite");
+    const ringToken = document.getElementById("ringToken");
+    const letterToken = document.getElementById("letterToken");
+    const statusText = document.getElementById("statusText");
+    const ground = document.getElementById("ground");
+    const messageBurst = document.getElementById("messageBurst");
+    const explosionLayer = document.getElementById("explosionLayer");
+    const fadeScreen = document.getElementById("fadeScreen");
+    const letterScreen = document.getElementById("letterScreen");
+    const floatLayer = document.getElementById("floatLayer");
+    const touchButton = document.getElementById("touchButton");
+
+    const obstacles = [
+      { label: "💸 LOANS" },
+      { label: "😔 STRESS" },
+      { label: "🌧 BAD DAYS" }
+    ];
+
+    const runner = {
+      state: "start",
+      brideX: 58,
+      brideY: 0,
+      velocityY: 0,
+      groundY: 94,
+      gravity: 1500,
+      jumpVelocity: 760,
+      speed: 180,
+      cleared: 0,
+      nextObstacle: 0,
+      obstacleGap: 265,
+      obstacles: [],
+      lastTime: 0,
+      animationId: 0,
+      audio: null,
+      timers: []
+    };
+
+    window.__loveRunner = runner;
+
+    function setTimer(callback, delay) {
+      const timer = window.setTimeout(callback, delay);
+      runner.timers.push(timer);
+      return timer;
+    }
+
+    function clearTimers() {
+      runner.timers.forEach((timer) => window.clearTimeout(timer));
+      runner.timers = [];
+    }
+
+    function screenWidth() {
+      return screen.clientWidth || 470;
+    }
+
+    function resetVisuals() {
+      clearTimers();
+      window.cancelAnimationFrame(runner.animationId);
+      runner.obstacles.forEach((item) => item.element.remove());
+      runner.obstacles = [];
+      runner.brideX = 58;
+      runner.brideY = 0;
+      runner.velocityY = 0;
+      runner.cleared = 0;
+      runner.nextObstacle = 0;
+      runner.lastTime = 0;
+
+      brideSprite.className = "emoji-sprite bride-sprite";
+      brideSprite.style.left = `${runner.brideX}px`;
+      brideSprite.style.bottom = `${runner.groundY}px`;
+      groomSprite.className = "emoji-sprite groom-sprite";
+      ringToken.className = "ring-token";
+      letterToken.className = "letter-token";
+      messageBurst.classList.remove("show");
+      fadeScreen.classList.remove("show");
+      letterScreen.classList.remove("show");
+      gameOverScreen.classList.add("hidden");
+      explosionLayer.innerHTML = "";
+      floatLayer.innerHTML = "";
+      ground.classList.remove("moving");
+      statusText.textContent = "OBSTACLES: 0/3";
+      touchButton.textContent = "SPACE / TAP SCREEN TO START";
+      document.querySelectorAll(".obstacle").forEach((node) => node.remove());
+    }
+
+    function startGame() {
+      if (runner.state !== "start" && runner.state !== "gameover") return;
+      resetVisuals();
+      runner.state = "running";
+      startScreen.classList.add("hidden");
+      gameOverScreen.classList.add("hidden");
+      gameLayer.classList.add("active");
+      brideSprite.classList.add("running");
+      ground.classList.add("moving");
+      touchButton.textContent = "SPACE / ARROW UP / TAP TO JUMP";
+      queueObstacle();
+      runner.animationId = window.requestAnimationFrame(gameLoop);
+    }
+
+    function queueObstacle() {
+      if (runner.nextObstacle >= obstacles.length) return;
+
+      const data = obstacles[runner.nextObstacle];
+      const element = document.createElement("div");
+      element.className = "obstacle";
+      element.innerHTML = `<span>${data.label}</span>`;
+      gameLayer.appendChild(element);
+
+      runner.obstacles.push({
+        element,
+        x: screenWidth() + 60,
+        width: 82,
+        height: 62,
+        passed: false
+      });
+      runner.nextObstacle += 1;
+    }
+
+    function jump() {
+      if (runner.state === "start" || runner.state === "gameover") {
+        startGame();
+        return;
+      }
+
+      if (runner.state !== "running" || runner.brideY > 0) return;
+      runner.velocityY = runner.jumpVelocity;
+      brideSprite.classList.remove("running");
+    }
+
+    function gameLoop(timestamp) {
+      if (runner.state !== "running") return;
+      if (!runner.lastTime) runner.lastTime = timestamp;
+
+      const delta = Math.min((timestamp - runner.lastTime) / 1000, 0.032);
+      runner.lastTime = timestamp;
+
+      runner.velocityY -= runner.gravity * delta;
+      runner.brideY = Math.max(0, runner.brideY + runner.velocityY * delta);
+
+      if (runner.brideY === 0) {
+        runner.velocityY = 0;
+        brideSprite.classList.add("running");
+      }
+
+      brideSprite.style.left = `${runner.brideX}px`;
+      brideSprite.style.bottom = `${runner.groundY + runner.brideY}px`;
+
+      for (const obstacle of runner.obstacles) {
+        obstacle.x -= runner.speed * delta;
+        obstacle.element.style.transform = `translateX(${obstacle.x}px)`;
+
+        if (!obstacle.passed && obstacle.x + obstacle.width < runner.brideX + 10) {
+          obstacle.passed = true;
+          runner.cleared += 1;
+          statusText.textContent = `OBSTACLES: ${runner.cleared}/3`;
+
+          if (runner.nextObstacle < obstacles.length) {
+            setTimer(queueObstacle, 330);
+          }
+        }
+      }
+
+      runner.obstacles = runner.obstacles.filter((obstacle) => {
+        if (obstacle.x < -120) {
+          obstacle.element.remove();
+          return false;
+        }
+        return true;
+      });
+
+      if (hasCollision()) {
+        gameOver();
+        return;
+      }
+
+      if (runner.cleared === 3 && runner.obstacles.length === 0) {
+        winGame();
+        return;
+      }
+
+      runner.animationId = window.requestAnimationFrame(gameLoop);
+    }
+
+    function hasCollision() {
+      const brideBox = {
+        left: runner.brideX + 16,
+        right: runner.brideX + 43,
+        top: runner.groundY + runner.brideY + 22,
+        bottom: runner.groundY + runner.brideY + 48
+      };
+
+      return runner.obstacles.some((obstacle) => {
+        const monsterBox = {
+          left: obstacle.x + 24,
+          right: obstacle.x + 58,
+          top: runner.groundY + 4,
+          bottom: runner.groundY + 48
+        };
+
+        return (
+          brideBox.left < monsterBox.right &&
+          brideBox.right > monsterBox.left &&
+          brideBox.top < monsterBox.bottom &&
+          brideBox.bottom > monsterBox.top
+        );
+      });
+    }
+
+    function gameOver() {
+      runner.state = "gameover";
+      window.cancelAnimationFrame(runner.animationId);
+      brideSprite.classList.remove("running");
+      ground.classList.remove("moving");
+      gameOverScreen.classList.remove("hidden");
+      touchButton.textContent = "SPACE / TAP TO TRY AGAIN";
+    }
+
+    function winGame() {
+      runner.state = "winning";
+      window.cancelAnimationFrame(runner.animationId);
+      ground.classList.remove("moving");
+      brideSprite.classList.remove("running");
+      statusText.textContent = "LOVE FOUND";
+      groomSprite.classList.add("waiting");
+      touchButton.textContent = "LOVE IS LOADING...";
+
+      setTimer(() => {
+        brideSprite.style.transition = "left 1.25s linear";
+        runner.brideX = Math.max(112, screenWidth() - 184);
+        brideSprite.style.left = `${runner.brideX}px`;
+        brideSprite.classList.add("running");
+      }, 250);
+
+      setTimer(() => {
+        brideSprite.classList.remove("running");
+        brideSprite.classList.add("smile");
+        groomSprite.classList.add("smile");
+        messageBurst.classList.add("show");
+      }, 1600);
+
+      setTimer(() => {
+        ringToken.classList.add("give");
+      }, 2200);
+
+      setTimer(() => {
+        brideSprite.textContent = "👰💍";
+        createHeartExplosion();
+      }, 3350);
+
+      setTimer(() => {
+        letterToken.classList.add("open");
+        playRomanticMusic();
+        createFloatingBits();
+      }, 4200);
+
+      setTimer(() => {
+        fadeScreen.classList.add("show");
+      }, 5600);
+
+      setTimer(showLetter, 6500);
+    }
+
+    function showLetter() {
+      runner.state = "letter";
+      fadeScreen.classList.remove("show");
+      letterScreen.classList.add("show");
+      touchButton.textContent = "PRESS R TO REPLAY";
+    }
+
+    function createHeartExplosion() {
+      explosionLayer.innerHTML = "";
+
+      for (let i = 0; i < 44; i += 1) {
+        const heart = document.createElement("span");
+        const angle = (Math.PI * 2 * i) / 44;
+        const distance = 80 + Math.random() * 160;
+        heart.className = "heart-pop";
+        heart.textContent = i % 4 === 0 ? "♡" : "♥";
+        heart.style.setProperty("--tx", `${Math.cos(angle) * distance}px`);
+        heart.style.setProperty("--ty", `${Math.sin(angle) * distance}px`);
+        heart.style.setProperty("--rot", `${Math.random() * 180 - 90}deg`);
+        heart.style.left = `${50 + (Math.random() * 10 - 5)}%`;
+        heart.style.top = `${48 + (Math.random() * 8 - 4)}%`;
+        explosionLayer.appendChild(heart);
+      }
+
+      for (let i = 0; i < 18; i += 1) {
+        const spark = document.createElement("span");
+        spark.className = "spark";
+        spark.textContent = "✦";
+        spark.style.left = `${10 + Math.random() * 80}%`;
+        spark.style.top = `${10 + Math.random() * 76}%`;
+        spark.style.fontSize = `${14 + Math.random() * 20}px`;
+        explosionLayer.appendChild(spark);
+      }
+    }
+
+    function createFloatingBits() {
+      floatLayer.innerHTML = "";
+
+      for (let i = 0; i < 22; i += 1) {
+        const heart = document.createElement("span");
+        heart.className = "heart";
+        heart.textContent = i % 3 === 0 ? "♡" : "♥";
+        heart.style.left = `${Math.random() * 96}%`;
+        heart.style.fontSize = `${14 + Math.random() * 16}px`;
+        heart.style.animationDuration = `${4.8 + Math.random() * 3.6}s`;
+        heart.style.animationDelay = `${Math.random() * 4}s`;
+        floatLayer.appendChild(heart);
+      }
+
+      for (let i = 0; i < 14; i += 1) {
+        const note = document.createElement("span");
+        note.className = "note";
+        note.textContent = i % 2 === 0 ? "♪" : "♫";
+        note.style.left = `${Math.random() * 90}%`;
+        note.style.fontSize = `${15 + Math.random() * 16}px`;
+        note.style.animationDuration = `${5.5 + Math.random() * 3.8}s`;
+        note.style.animationDelay = `${Math.random() * 5}s`;
+        floatLayer.appendChild(note);
+      }
+    }
+
+    function playRomanticMusic() {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+
+        if (!runner.audio) {
+          runner.audio = new AudioContext();
+        }
+
+        const context = runner.audio;
+        if (context.state === "suspended") {
+          context.resume();
+        }
+
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 698.46, 783.99];
+        const now = context.currentTime;
+
+        notes.forEach((frequency, index) => {
+          const oscillator = context.createOscillator();
+          const gain = context.createGain();
+          oscillator.type = "triangle";
+          oscillator.frequency.setValueAtTime(frequency, now + index * 0.22);
+          gain.gain.setValueAtTime(0, now + index * 0.22);
+          gain.gain.linearRampToValueAtTime(0.08, now + index * 0.22 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.22 + 0.32);
+          oscillator.connect(gain);
+          gain.connect(context.destination);
+          oscillator.start(now + index * 0.22);
+          oscillator.stop(now + index * 0.22 + 0.34);
+        });
+      } catch (error) {
+        console.warn("Audio could not start.", error);
+      }
+    }
+
+    function restart() {
+      runner.state = "start";
+      resetVisuals();
+      gameLayer.classList.remove("active");
+      startScreen.classList.remove("hidden");
+      brideSprite.textContent = "👰";
+      brideSprite.style.transition = "";
+    }
+
+    window.addEventListener("keydown", (event) => {
+      if (event.code === "Space" || event.code === "ArrowUp") {
+        event.preventDefault();
+        jump();
+      }
+
+      if (event.key.toLowerCase() === "r") {
+        restart();
+      }
+    });
+
+    function handleKeyJump(event) {
+      if (event.code === "Space" || event.code === "ArrowUp") {
+        event.preventDefault();
+        jump();
+      }
+
+      if (event.key.toLowerCase() === "r") {
+        restart();
+      }
+    }
+
+    function handlePointerJump(event) {
+      if (!event.target.closest("#screen, #touchButton")) return;
+      event.preventDefault();
+      jump();
+    }
+
+    window.addEventListener("keydown", handleKeyJump);
+    document.addEventListener("keydown", handleKeyJump, true);
+    document.addEventListener("pointerdown", handlePointerJump, true);
+
+    touchButton.addEventListener("click", (event) => {
+      event.preventDefault();
+    });
+
+    restart();
+  </script>
+</body>
+</html>
